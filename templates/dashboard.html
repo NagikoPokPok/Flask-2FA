@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Flask 2FA{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="fw-bold text-dark mb-2">
+                <i class="fas fa-tachometer-alt me-3"></i>Welcome back, {{ current_user.username }}!
+            </h1>
+            <p class="text-muted mb-0">Your account is secured with two-factor authentication</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge bg-success fs-6 p-2">
+                <i class="fas fa-shield-check me-2"></i>2FA Enabled
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="fw-bold mb-1">Secure</h3>
+                    <p class="mb-0">Account Status</p>
+                </div>
+                <i class="fas fa-shield-alt"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold text-success mb-1">Active</h4>
+                    <p class="text-muted mb-0">2FA Status</p>
+                </div>
+                <i class="fas fa-mobile-alt text-success fa-2x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold text-primary mb-1">{{ current_user.username }}</h4>
+                    <p class="text-muted mb-0">Username</p>
+                </div>
+                <i class="fas fa-user-circle text-primary fa-2x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Cards -->
+<div class="row">
+    <!-- Account Information -->
+    <div class="col-md-6 mb-4">
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="fas fa-user me-2"></i>Account Information
+            </h5>
+            <div class="mb-3">
+                <label class="text-muted small">Username</label>
+                <p class="fw-bold">{{ current_user.username }}</p>
+            </div>
+            <div class="mb-3">
+                <label class="text-muted small">Account Created</label>
+                <p class="fw-bold">{{ current_user.create_at.strftime('%B %d, %Y') if current_user.create_at else 'N/A' }}</p>
+            </div>
+            <div class="mb-0">
+                <label class="text-muted small">Two-Factor Authentication</label>
+                <p class="fw-bold text-success">
+                    <i class="fas fa-check-circle me-2"></i>Enabled
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Features -->
+    <div class="col-md-6 mb-4">
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="fas fa-shield-alt me-2"></i>Security Features
+            </h5>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <i class="fas fa-mobile-alt text-success me-2"></i>
+                        <span>Two-Factor Authentication</span>
+                    </div>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <i class="fas fa-lock text-success me-2"></i>
+                        <span>Password Protection</span>
+                    </div>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <i class="fas fa-key text-success me-2"></i>
+                        <span>Secure Session</span>
+                    </div>
+                    <span class="badge bg-success">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+            </h5>
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-primary w-100" onclick="showAccountInfo()">
+                        <i class="fas fa-info-circle me-2"></i>Account Info
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-secondary w-100" onclick="show2FAInfo()">
+                        <i class="fas fa-qrcode me-2"></i>2FA Details
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-warning w-100" onclick="showSecurityTips()">
+                        <i class="fas fa-lightbulb me-2"></i>Security Tips
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger w-100">
+                        <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Information Modals -->
+<div class="modal fade" id="infoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Information</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showModal(title, content) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = content;
+    new bootstrap.Modal(document.getElementById('infoModal')).show();
+}
+
+function showAccountInfo() {
+    const content = `
+        <div class="alert alert-info">
+            <i class="fas fa-user me-2"></i>
+            <strong>Account Details</strong>
+        </div>
+        <p><strong>Username:</strong> {{ current_user.username }}</p>
+        <p><strong>Account Created:</strong> {{ current_user.create_at.strftime('%B %d, %Y at %I:%M %p') if current_user.create_at else 'N/A' }}</p>
+        <p><strong>Last Updated:</strong> {{ current_user.update_at.strftime('%B %d, %Y at %I:%M %p') if current_user.update_at else 'N/A' }}</p>
+        <p><strong>Security Level:</strong> <span class="badge bg-success">High (2FA Enabled)</span></p>
+    `;
+    showModal('Account Information', content);
+}
+
+function show2FAInfo() {
+    const content = `
+        <div class="alert alert-success">
+            <i class="fas fa-shield-check me-2"></i>
+            <strong>Two-Factor Authentication is Active</strong>
+        </div>
+        <p>Your account is protected with Time-based One-Time Password (TOTP) authentication.</p>
+        <h6>How it works:</h6>
+        <ul>
+            <li>You have a unique secret key linked to your authenticator app</li>
+            <li>Every 30 seconds, a new 6-digit code is generated</li>
+            <li>This code is required along with your password to log in</li>
+        </ul>
+        <div class="alert alert-warning mt-3">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Keep your authenticator app safe!</strong> If you lose access to it, you won't be able to log in.
+        </div>
+    `;
+    showModal('2FA Information', content);
+}
+
+function showSecurityTips() {
+    const content = `
+        <div class="alert alert-info">
+            <i class="fas fa-lightbulb me-2"></i>
+            <strong>Security Best Practices</strong>
+        </div>
+        <h6>To keep your account secure:</h6>
+        <ul>
+            <li><strong>Use a strong, unique password</strong> that you don't use elsewhere</li>
+            <li><strong>Keep your authenticator app updated</strong> and backed up</li>
+            <li><strong>Don't share your 2FA codes</strong> with anyone</li>
+            <li><strong>Log out when using shared computers</strong></li>
+            <li><strong>Keep your device time synchronized</strong> for accurate 2FA codes</li>
+        </ul>
+        <div class="alert alert-success mt-3">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Great job!</strong> You're already using 2FA, which significantly improves your account security.
+        </div>
+    `;
+    showModal('Security Tips', content);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate cards on hover
+    const cards = document.querySelectorAll('.dashboard-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}
